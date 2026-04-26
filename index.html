@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reporte de Riesgo XAUUSD — Abril 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff; --card: #f8f9fb; --border: #e2e5ec;
+    --accent: #b8922e; --green: #16a34a; --red: #dc2626; --amber: #d97706;
+    --txt: #1a1a2e; --muted: #6b7280; --mono: 'JetBrains Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--txt); font-family:var(--sans); font-size:14px; line-height:1.6; }
+  .page { max-width:1080px; margin:0 auto; padding:48px 32px; page-break-after:always; }
+  h1,h2,h3 { font-weight:700; }
+  .mono { font-family:var(--mono); }
+
+  .stock-bar { display:flex; align-items:center; gap:20px; padding:20px 24px; background:var(--card); border:1px solid var(--border); border-radius:12px; margin-bottom:28px; flex-wrap:wrap; }
+  .stock-bar .ticker { font-size:28px; font-weight:700; color:var(--accent); font-family:var(--mono); }
+  .stock-bar .price { font-size:28px; font-weight:700; font-family:var(--mono); }
+  .stock-bar .change { font-size:15px; font-family:var(--mono); padding:4px 12px; border-radius:6px; font-weight:600; }
+  .stock-bar .change.up { background:rgba(22,163,74,.1); color:var(--green); }
+  .stock-bar .change.dn { background:rgba(220,38,38,.1); color:var(--red); }
+  .stock-bar .meta { font-size:12px; color:var(--muted); margin-left:auto; text-align:right; }
+
+  .gauge-wrap { display:flex; align-items:center; gap:32px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:28px 32px; margin-bottom:28px; }
+  .gauge-label { text-align:center; }
+  .gauge-label .score { font-size:48px; font-weight:700; font-family:var(--mono); color:var(--amber); }
+  .gauge-label .tag { font-size:13px; text-transform:uppercase; letter-spacing:1.5px; color:var(--amber); margin-top:4px; }
+  .gauge-info h3 { font-size:18px; margin-bottom:8px; }
+  .gauge-info p { color:var(--muted); font-size:13px; }
+
+  .kpi-strip { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:28px; }
+  .kpi { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; text-align:center; }
+  .kpi .val { font-size:20px; font-weight:700; font-family:var(--mono); }
+  .kpi .lbl { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-top:4px; }
+
+  .chart-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:28px; }
+  .chart-card h3 { margin-bottom:16px; font-size:15px; }
+  svg text { font-family:'JetBrains Mono', monospace; }
+
+  .section-title { font-size:13px; text-transform:uppercase; letter-spacing:2px; color:var(--accent); margin-bottom:14px; }
+  .card-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:28px; }
+  .metric-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; }
+  .metric-card .mc-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; margin-bottom:6px; }
+  .metric-card .mc-val { font-size:18px; font-weight:700; font-family:var(--mono); }
+  .metric-card .mc-note { font-size:11px; margin-top:4px; }
+  .mc-note.beat { color:var(--green); } .mc-note.miss { color:var(--red); } .mc-note.caution { color:var(--amber); }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+  .dot.g { background:var(--green); } .dot.r { background:var(--red); } .dot.a { background:var(--amber); }
+
+  .breakdown { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:28px; }
+  .breakdown h3 { font-size:15px; margin-bottom:16px; }
+  .bar-row { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+  .bar-row .br-lbl { width:160px; font-size:12px; color:var(--muted); }
+  .bar-row .br-track { flex:1; height:10px; background:#e5e7eb; border-radius:5px; overflow:hidden; }
+  .bar-row .br-fill { height:100%; border-radius:5px; }
+  .bar-row .br-score { width:60px; text-align:right; font-family:var(--mono); font-size:13px; font-weight:600; }
+
+  .qtable { width:100%; border-collapse:collapse; margin-bottom:28px; font-size:13px; }
+  .qtable th { text-align:left; padding:10px 12px; background:#f1f3f7; color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:1px; border-bottom:2px solid var(--border); }
+  .qtable td { padding:10px 12px; border-bottom:1px solid var(--border); font-family:var(--mono); font-size:13px; }
+  .qtable tr:hover td { background:#f9fafb; }
+
+  .dual-col { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:28px; }
+  .col-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; }
+  .col-card h3 { font-size:14px; margin-bottom:12px; }
+  .col-card ul { list-style:none; padding:0; }
+  .col-card li { padding:6px 0; font-size:13px; color:var(--muted); border-bottom:1px solid var(--border); }
+  .col-card li:last-child { border-bottom:none; }
+  .col-card.cat li::before { content:'▲ '; color:var(--green); font-size:10px; }
+  .col-card.risk li::before { content:'▼ '; color:var(--red); font-size:10px; }
+
+  .verdict-box { background:var(--card); border:2px solid var(--accent); border-radius:12px; padding:28px 32px; text-align:center; }
+  .verdict-box .v-rating { font-size:32px; font-weight:700; color:var(--accent); font-family:var(--mono); }
+  .verdict-box .v-label { font-size:13px; color:var(--muted); margin:4px 0 16px; text-transform:uppercase; letter-spacing:2px; }
+  .rating-bar { display:flex; height:8px; border-radius:4px; overflow:hidden; margin-bottom:16px; }
+  .rating-bar span { flex:1; }
+  .verdict-box .v-text { color:var(--muted); font-size:13px; max-width:700px; margin:0 auto; line-height:1.7; }
+
+  .summary-box { background:linear-gradient(135deg,#fef9ee,#f0f7ff); border:2px solid var(--accent); border-radius:14px; padding:32px; margin-bottom:28px; }
+  .summary-box h2 { font-size:20px; color:var(--accent); margin-bottom:16px; }
+  .summary-box p { color:#374151; font-size:14px; line-height:1.8; margin-bottom:12px; }
+  .summary-box .highlight { background:rgba(184,146,46,.12); padding:2px 8px; border-radius:4px; font-weight:600; }
+
+  .copy-btn { position:fixed; bottom:24px; right:24px; background:var(--accent); color:#fff; border:none; padding:12px 24px; border-radius:8px; font-family:var(--sans); font-weight:700; font-size:13px; cursor:pointer; z-index:999; box-shadow:0 4px 24px rgba(184,146,46,.25); transition:transform .15s; }
+  .copy-btn:hover { transform:scale(1.05); }
+  .copy-btn:active { transform:scale(.97); }
+
+  .update-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:28px; }
+  .update-card h3 { font-size:14px; margin-bottom:10px; }
+  .update-card p { color:var(--muted); font-size:13px; line-height:1.7; }
+
+  @media(max-width:700px){
+    .kpi-strip{grid-template-columns:repeat(2,1fr);}
+    .card-grid{grid-template-columns:1fr 1fr;}
+    .dual-col{grid-template-columns:1fr;}
+    .stock-bar{flex-direction:column;align-items:flex-start;}
+    .gauge-wrap{flex-direction:column;text-align:center;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== PÁGINA 1 ===== -->
+<div class="page" id="page1">
+
+  <!-- BARRA DEL ACTIVO -->
+  <div class="stock-bar">
+    <div class="ticker">XAUUSD</div>
+    <div class="price">$4,710.58</div>
+    <div class="change up">+79.5% Interanual</div>
+    <div class="change dn" style="margin-left:4px;">−15.8% desde ATH</div>
+    <div class="meta">Oro Spot / Dólar USD<br>26 Abr 2026 · 17:00 COT</div>
+  </div>
+
+  <!-- GAUGE DE RIESGO -->
+  <div class="gauge-wrap">
+    <svg width="180" height="110" viewBox="0 0 180 110">
+      <defs>
+        <linearGradient id="grd" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#16a34a"/>
+          <stop offset="50%" stop-color="#d97706"/>
+          <stop offset="100%" stop-color="#dc2626"/>
+        </linearGradient>
+      </defs>
+      <path d="M15,100 A75,75 0 0,1 165,100" fill="none" stroke="#e5e7eb" stroke-width="14" stroke-linecap="round"/>
+      <path d="M15,100 A75,75 0 0,1 165,100" fill="none" stroke="url(#grd)" stroke-width="14" stroke-linecap="round" stroke-dasharray="236" stroke-dashoffset="38"/>
+      <circle cx="90" cy="100" r="4" fill="var(--accent)"/>
+      <line x1="90" y1="100" x2="52" y2="48" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <div class="gauge-label">
+        <div class="score">62</div>
+        <div class="tag">Riesgo Moderado-Alto</div>
+      </div>
+    </div>
+    <div class="gauge-info" style="margin-left:auto;">
+      <h3>Puntaje Compuesto de Riesgo</h3>
+      <p>La prima geopolítica elevada, la corrección brusca de marzo y la incertidumbre de la Fed aumentan el perfil de riesgo a pesar de la fuerte demanda estructural. RSI neutral en ~48, pero la volatilidad macro sigue alta.</p>
+    </div>
+  </div>
+
+  <!-- FRANJA DE KPIs -->
+  <div class="kpi-strip">
+    <div class="kpi"><div class="val" style="color:var(--accent)">$5,595</div><div class="lbl">ATH (29 Ene)</div></div>
+    <div class="kpi"><div class="val">$4,000</div><div class="lbl">Soporte Clave</div></div>
+    <div class="kpi"><div class="val">$5,000</div><div class="lbl">Resistencia Clave</div></div>
+    <div class="kpi"><div class="val" style="color:var(--muted)">48</div><div class="lbl">RSI (14d)</div></div>
+    <div class="kpi"><div class="val" style="color:var(--green)">98.1</div><div class="lbl">DXY ($ Débil)</div></div>
+  </div>
+
+  <!-- GRÁFICO SVG 12 MESES -->
+  <div class="chart-card">
+    <h3>XAUUSD — Gráfico de Precio 12 Meses (May 2025 → Abr 2026)</h3>
+    <svg viewBox="0 0 1000 320" width="100%" height="320">
+      <line x1="60" y1="20" x2="60" y2="270" stroke="#e5e7eb" stroke-width="1"/>
+      <line x1="60" y1="270" x2="970" y2="270" stroke="#e5e7eb" stroke-width="1"/>
+      <text x="55" y="270" fill="#9ca3af" font-size="10" text-anchor="end">$3,000</text>
+      <line x1="60" y1="270" x2="970" y2="270" stroke="#f3f4f6" stroke-dasharray="4"/>
+      <text x="55" y="220" fill="#9ca3af" font-size="10" text-anchor="end">$3,500</text>
+      <line x1="60" y1="220" x2="970" y2="220" stroke="#f3f4f6" stroke-dasharray="4"/>
+      <text x="55" y="170" fill="#9ca3af" font-size="10" text-anchor="end">$4,000</text>
+      <line x1="60" y1="170" x2="970" y2="170" stroke="#f3f4f6" stroke-dasharray="4"/>
+      <text x="55" y="120" fill="#9ca3af" font-size="10" text-anchor="end">$4,500</text>
+      <line x1="60" y1="120" x2="970" y2="120" stroke="#f3f4f6" stroke-dasharray="4"/>
+      <text x="55" y="70" fill="#9ca3af" font-size="10" text-anchor="end">$5,000</text>
+      <line x1="60" y1="70" x2="970" y2="70" stroke="#f3f4f6" stroke-dasharray="4"/>
+      <text x="55" y="20" fill="#9ca3af" font-size="10" text-anchor="end">$5,600</text>
+      <line x1="60" y1="20" x2="970" y2="20" stroke="#f3f4f6" stroke-dasharray="4"/>
+
+      <defs><linearGradient id="areaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#b8922e" stop-opacity=".18"/><stop offset="100%" stop-color="#b8922e" stop-opacity="0"/></linearGradient></defs>
+      <polygon points="135,230 210,210 285,200 360,190 435,180 510,150 585,140 660,115 735,22 810,40 885,130 960,108 960,270 135,270" fill="url(#areaG)"/>
+
+      <polyline points="135,230 210,210 285,200 360,190 435,180 510,150 585,140 660,115 735,22 810,40 885,130 960,108" fill="none" stroke="#b8922e" stroke-width="2.5" stroke-linejoin="round"/>
+
+      <circle cx="135" cy="230" r="4" fill="#b8922e"/>
+      <circle cx="210" cy="210" r="4" fill="#b8922e"/>
+      <circle cx="285" cy="200" r="4" fill="#b8922e"/>
+      <circle cx="360" cy="190" r="4" fill="#b8922e"/>
+      <circle cx="435" cy="180" r="4" fill="#b8922e"/>
+      <circle cx="510" cy="150" r="4" fill="#b8922e"/>
+      <circle cx="585" cy="140" r="4" fill="#b8922e"/>
+      <circle cx="660" cy="115" r="4" fill="#b8922e"/>
+      <circle cx="735" cy="22" r="6" fill="#dc2626" stroke="#dc262644" stroke-width="8"/>
+      <circle cx="810" cy="40" r="4" fill="#b8922e"/>
+      <circle cx="885" cy="130" r="6" fill="#dc2626" stroke="#dc262644" stroke-width="8"/>
+      <circle cx="960" cy="108" r="5" fill="#16a34a" stroke="#16a34a33" stroke-width="8"/>
+
+      <text x="735" y="14" fill="#dc2626" font-size="10" text-anchor="middle" font-weight="700">ATH $5,595</text>
+      <text x="885" y="148" fill="#dc2626" font-size="10" text-anchor="middle" font-weight="700">Venta por Irán</text>
+      <text x="960" y="98" fill="#16a34a" font-size="10" text-anchor="middle" font-weight="700">Ahora $4,711</text>
+      <text x="510" y="164" fill="#b8922e" font-size="9" text-anchor="middle">Ruptura $4K ▲</text>
+
+      <text x="135" y="290" fill="#9ca3af" font-size="10" text-anchor="middle">May</text>
+      <text x="210" y="290" fill="#9ca3af" font-size="10" text-anchor="middle">Jun</text>
+      <text x="285" y="290" fill="#9ca3af" font-size="10" text-anchor="middle">Jul</text>
+      <text x="360" y="290" fill="#9ca3af" font-size="10" text-anchor="middle">Ago</text>
+      <text x="435" y="290" fill="#9ca3af" font-size="10" text-anchor="middle">Sep</text>
+      <text x="510" y="290" fill="#9ca3af" font-size="10" text-anchor="middle">Oct</text>
+      <text x="585" y="290" fill="#9ca3af" font-size="10" text-anchor="middle">Nov</text>
+      <text x="660" y="290" fill="#9ca3af" font-size="10" text-anchor="middle">Dic</text>
+      <text x="735" y="290" fill="#9ca3af" font-size="10" text-anchor="middle">Ene</text>
+      <text x="810" y="290" fill="#9ca3af" font-size="10" text-anchor="middle">Feb</text>
+      <text x="885" y="290" fill="#9ca3af" font-size="10" text-anchor="middle">Mar</text>
+      <text x="960" y="290" fill="#9ca3af" font-size="10" text-anchor="middle">Abr</text>
+    </svg>
+  </div>
+
+  <!-- VALUACIÓN -->
+  <div class="section-title">Valuación — Peso 35%</div>
+  <div class="card-grid">
+    <div class="metric-card">
+      <div class="mc-label">Precio vs. Costo de Producción</div>
+      <div class="mc-val">3.5× AISC</div>
+      <div class="mc-note caution"><span class="dot a"></span>Sobre promedio histórico (2.8×) — estirado</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">Rendimiento Real</div>
+      <div class="mc-val">−1.2%</div>
+      <div class="mc-note beat"><span class="dot g"></span>Tasas reales negativas favorecen al oro</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">Ratio Oro/Plata</div>
+      <div class="mc-val">88.4</div>
+      <div class="mc-note caution"><span class="dot a"></span>Elevado — media histórica ~65</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">Precio vs. Oferta Monetaria M2</div>
+      <div class="mc-val">+1.3σ</div>
+      <div class="mc-note caution"><span class="dot a"></span>Sobre la media pero no extremo</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">DXY (Índice del Dólar)</div>
+      <div class="mc-val">98.1</div>
+      <div class="mc-note beat"><span class="dot g"></span>Dólar débil = alcista para el oro</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">Volatilidad Implícita</div>
+      <div class="mc-val">24.7%</div>
+      <div class="mc-note miss"><span class="dot r"></span>Elevada vs. promedio 12m de 18%</div>
+    </div>
+  </div>
+
+  <!-- SALUD FINANCIERA / OFERTA-DEMANDA -->
+  <div class="section-title">Salud Financiera — Oferta y Demanda — Peso 35%</div>
+  <div class="card-grid">
+    <div class="metric-card">
+      <div class="mc-label">Demanda de Bancos Centrales</div>
+      <div class="mc-val">585 t/trim</div>
+      <div class="mc-note beat"><span class="dot g"></span>Ritmo récord — compra estructural</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">Flujos ETF (Acumulado)</div>
+      <div class="mc-val">+142 toneladas</div>
+      <div class="mc-note beat"><span class="dot g"></span>Fuertes entradas retomando tendencia 2025</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">Crecimiento Oferta Minera</div>
+      <div class="mc-val">+1.2%</div>
+      <div class="mc-note beat"><span class="dot g"></span>Restringida — demanda supera oferta</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">Posicionamiento de Clientes</div>
+      <div class="mc-val">79% Largos</div>
+      <div class="mc-note miss"><span class="dot r"></span>Unilateral — riesgo de trade abarrotado</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">Interés Abierto COMEX</div>
+      <div class="mc-val">Alto</div>
+      <div class="mc-note caution"><span class="dot a"></span>Posicionamiento especulativo elevado</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">Oferta por Reciclaje</div>
+      <div class="mc-val">+8% Interanual</div>
+      <div class="mc-note caution"><span class="dot a"></span>Precios altos incentivan venta de chatarra</div>
+    </div>
+  </div>
+
+  <!-- CRECIMIENTO / MOMENTUM -->
+  <div class="section-title">Crecimiento y Momentum — Peso 30%</div>
+  <div class="card-grid">
+    <div class="metric-card">
+      <div class="mc-label">Rendimiento Interanual</div>
+      <div class="mc-val" style="color:var(--green)">+79.5%</div>
+      <div class="mc-note beat"><span class="dot g"></span>Excepcional — mejor desde 2007</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">Rendimiento Trimestre Actual</div>
+      <div class="mc-val" style="color:var(--red)">−9.2%</div>
+      <div class="mc-note miss"><span class="dot r"></span>Retroceso desde ATH de enero continúa</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">Media 50 vs. Media 200</div>
+      <div class="mc-val">Sobre la 200</div>
+      <div class="mc-note beat"><span class="dot g"></span>Tendencia a largo plazo intacta (cruce dorado)</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">Precio vs. Media 50</div>
+      <div class="mc-val">Por debajo</div>
+      <div class="mc-note miss"><span class="dot r"></span>Debilidad a corto plazo — bajo la 50-DMA</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">Objetivo JPM 2026</div>
+      <div class="mc-val">$5,000</div>
+      <div class="mc-note beat"><span class="dot g"></span>+6.1% de upside desde precio actual</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">Objetivo GS 2026</div>
+      <div class="mc-val">$4,900</div>
+      <div class="mc-note beat"><span class="dot g"></span>+4.0% de upside desde precio actual</div>
+    </div>
+  </div>
+
+  <!-- DESGLOSE DEL PUNTAJE -->
+  <div class="breakdown">
+    <h3>Desglose del Puntaje de Riesgo (62/100)</h3>
+    <div class="bar-row">
+      <div class="br-lbl">Valuación (35%)</div>
+      <div class="br-track"><div class="br-fill" style="width:66%;background:var(--amber)"></div></div>
+      <div class="br-score" style="color:var(--amber)">23.1 / 35</div>
+    </div>
+    <div class="bar-row">
+      <div class="br-lbl">Oferta y Demanda (35%)</div>
+      <div class="br-track"><div class="br-fill" style="width:57%;background:var(--green)"></div></div>
+      <div class="br-score" style="color:var(--green)">20.0 / 35</div>
+    </div>
+    <div class="bar-row">
+      <div class="br-lbl">Momentum (30%)</div>
+      <div class="br-track"><div class="br-fill" style="width:63%;background:var(--amber)"></div></div>
+      <div class="br-score" style="color:var(--amber)">18.9 / 30</div>
+    </div>
+    <div style="text-align:right;margin-top:8px;font-size:11px;color:var(--muted)">Mayor puntaje = mayor riesgo · Zona moderada: 40–65 · Alto: 65+ · Extremo: 80+</div>
+  </div>
+
+</div>
+
+<!-- ===== PÁGINA 2 ===== -->
+<div class="page" id="page2">
+
+  <h2 style="margin-bottom:24px;color:var(--accent);">XAUUSD — Análisis Profundo y Veredicto</h2>
+
+  <!-- TABLA DE TENDENCIA TRIMESTRAL -->
+  <div class="section-title">Rendimiento y Tendencia Trimestral</div>
+  <table class="qtable">
+    <thead>
+      <tr><th>Trimestre</th><th>Apertura</th><th>Máximo</th><th>Mínimo</th><th>Cierre</th><th>Δ%</th><th>Catalizador</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>T2 2025</td><td>$3,100</td><td>$3,500</td><td>$3,050</td><td style="color:var(--green)">$3,430</td><td style="color:var(--green)">+10.6%</td><td style="font-family:var(--sans);color:var(--muted)">Temores arancelarios, entradas a ETFs</td></tr>
+      <tr><td>T3 2025</td><td>$3,430</td><td>$3,800</td><td>$3,350</td><td style="color:var(--green)">$3,720</td><td style="color:var(--green)">+8.5%</td><td style="font-family:var(--sans);color:var(--muted)">Señales de giro dovish de la Fed</td></tr>
+      <tr><td>T4 2025</td><td>$3,720</td><td>$4,381</td><td>$3,650</td><td style="color:var(--green)">$4,300</td><td style="color:var(--green)">+15.6%</td><td style="font-family:var(--sans);color:var(--muted)">Compra récord de bancos centrales, ruptura de $4K</td></tr>
+      <tr><td>T1 2026</td><td>$4,300</td><td style="color:var(--accent)">$5,595</td><td>$4,250</td><td style="color:var(--green)">$4,680</td><td style="color:var(--green)">+8.8%</td><td style="font-family:var(--sans);color:var(--muted)">ATH en Ene, venta masiva por Irán en Mar (−15%)</td></tr>
+      <tr><td style="color:var(--accent)">T2 2026*</td><td>$4,680</td><td>$4,799</td><td>$4,487</td><td style="color:var(--green)">$4,711</td><td style="color:var(--green)">+0.7%</td><td style="font-family:var(--sans);color:var(--muted)">Fase de recuperación, vigilancia del alto al fuego</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ÚLTIMA ACTUALIZACIÓN -->
+  <div class="update-card">
+    <h3>📡 Última Actualización Macro — 26 Abril 2026</h3>
+    <p><strong>Precio:</strong> $4,710.58 — operando en rango de $4,487–$4,799 este mes. <strong>DXY</strong> se mantiene en mínimos multi-anuales de 98.1 apoyando la demanda de refugio seguro.<br><br>
+    <strong>Alto al fuego EE.UU.–Irán:</strong> La tregua expiró el 22 de abril sin confirmación de extensión — los mercados están incorporando una prima geopolítica renovada. El petróleo por encima de $100 alimenta preocupaciones inflacionarias y complica la trayectoria de tasas de la Fed.<br><br>
+    <strong>Vigilancia de la Fed:</strong> Las preocupaciones sobre la independencia de la Reserva Federal siguen elevadas. La incertidumbre sobre el nuevo liderazgo contribuye a la debilidad del dólar. El mercado espera una pausa en las tasas durante el T2, con posibles recortes en el S2 si la inflación se modera.<br><br>
+    <strong>Bancos Centrales:</strong> El ritmo de compra del T1 2026 fue de 585 toneladas/trimestre — camino a otro año récord. China, India, Turquía y Polonia lideran las compras. Los flujos a ETFs se reanudaron con fuerza en marzo-abril después de la toma de ganancias de enero.</p>
+  </div>
+
+  <!-- CATALIZADORES vs RIESGOS -->
+  <div class="section-title">Catalizadores vs. Riesgos</div>
+  <div class="dual-col">
+    <div class="col-card cat">
+      <h3 style="color:var(--green)">🟢 Catalizadores Alcistas</h3>
+      <ul>
+        <li>Compra récord de bancos centrales a 585 t/trim — tendencia estructural multi-anual</li>
+        <li>DXY en mínimos multi-anuales (~98.1) — dólar débil es el mejor amigo del oro</li>
+        <li>Expiración del alto al fuego EE.UU.–Irán → demanda renovada de refugio seguro</li>
+        <li>Expectativas de pausa/recorte de tasas de la Fed en el S2 2026</li>
+        <li>JPM apunta a $5,000, GS a $4,900, BofA a $5,000, escenario alcista $6,300</li>
+        <li>Preocupaciones por déficit fiscal y debates del techo de deuda</li>
+        <li>Entradas a ETFs retomándose — $142 toneladas en lo que va de año</li>
+        <li>Descorrelación oro/acciones favoreciendo diversificación</li>
+      </ul>
+    </div>
+    <div class="col-card risk">
+      <h3 style="color:var(--red)">🔴 Riesgos Bajistas</h3>
+      <ul>
+        <li>Posicionamiento abarrotado — 79% largos, vulnerable a liquidación</li>
+        <li>Petróleo >$100 → inflación → giro hawkish de la Fed = tóxico para el oro</li>
+        <li>Marzo demostró que el oro puede caer 15% en semanas — la volatilidad es real</li>
+        <li>Precio a 3.5× AISC — valuación históricamente estirada</li>
+        <li>Una desescalada geopolítica podría eliminar $200–$400 de prima de riesgo</li>
+        <li>Debajo de la media móvil de 50 días — momentum cortoplacista bajista</li>
+        <li>Oferta por reciclaje subiendo +8% interanual por precios altos</li>
+        <li>Posicionamiento especulativo en COMEX elevado — vulnerable a washout</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- VEREDICTO -->
+  <div class="section-title">Conclusión Final</div>
+  <div class="verdict-box">
+    <div class="v-rating">CAUTELOSAMENTE ALCISTA</div>
+    <div class="v-label">Puntaje de Riesgo 62 / 100 — Riesgo Moderado-Alto</div>
+    <div class="rating-bar">
+      <span style="background:var(--green)"></span>
+      <span style="background:var(--green)"></span>
+      <span style="background:#16a34a88"></span>
+      <span style="background:var(--amber)"></span>
+      <span style="background:var(--amber)"></span>
+      <span style="background:var(--amber);opacity:.7"></span>
+      <span style="background:#dc262666"></span>
+      <span style="background:#dc262633"></span>
+      <span style="background:#e5e7eb"></span>
+      <span style="background:#e5e7eb"></span>
+    </div>
+    <p class="v-text">
+      <strong>Tesis estructural intacta.</strong> La demanda de bancos centrales (585 t/trim), el DXY débil y los rendimientos reales negativos proporcionan un piso poderoso. JPM, GS, BofA y MS proyectan $4,800–$5,000+ para fin de año — upside significativo desde $4,711.<br><br>
+      <strong>Pero el camino es volátil.</strong> La venta por Irán en marzo (−15%) demostró que los eventos geopolíticos cortan en ambas direcciones. El posicionamiento abarrotado (79% largos), la volatilidad implícita elevada (24.7%) y el precio sobre 3.5× el costo de producción introducen riesgo real de corrección. RSI en 48 es neutral — sin convicción direccional clara a corto plazo.<br><br>
+      <strong>Veredicto:</strong> Comprar en retrocesos a la zona $4,400–$4,500 con stops debajo de $4,200. Reducir en picos sobre $5,200. Dimensionar posición conservadoramente — el oro está en un mercado alcista secular, pero el T2 2026 exige respeto por la volatilidad. <em>"El dinero se hace sentándose, no operando."</em> — Livermore
+    </p>
+    <div style="margin-top:16px;font-size:11px;color:var(--muted)">Reporte generado 26 Abr 2026 · Fuentes: Capital.com, JPMorgan, Goldman Sachs, StoneX, LiteFinance, Forex.com · No es consejo financiero</div>
+  </div>
+
+  <!-- RESUMEN EJECUTIVO -->
+  <div class="summary-box">
+    <h2>📝 Resumen Ejecutivo — ¿Qué Significa Todo Este Análisis?</h2>
+    <p>Este reporte evalúa el <span class="highlight">riesgo de operar XAUUSD (oro) en abril de 2026</span> usando tres pilares: valuación, oferta/demanda y momentum. El resultado es un puntaje de <span class="highlight">62 sobre 100</span>, lo que ubica al oro en zona de <strong>riesgo moderado-alto</strong>.</p>
+    <p><strong>¿Qué significa en simple?</strong> El oro subió casi 80% en un año — una rally histórica impulsada por bancos centrales comprando oro a ritmo récord, un dólar debilitándose y tensiones geopolíticas (especialmente el conflicto EE.UU.–Irán). Tocó un máximo histórico de $5,595 en enero, pero después sufrió una corrección brutal de −15% en marzo cuando la guerra con Irán disparó el petróleo a más de $100 y eso creó miedo a subida de tasas.</p>
+    <p><strong>¿Dónde estamos ahora?</strong> En $4,711, el oro se está estabilizando. Los fundamentos siguen siendo fuertes: los bancos centrales siguen comprando 585 toneladas por trimestre, el dólar está débil, y los analistas de JPMorgan, Goldman Sachs y Bank of America apuntan a $4,900–$5,000 para fin de año. Eso es un 4-6% de upside potencial.</p>
+    <p><strong>¿Cuál es el riesgo?</strong> El problema es que el 79% de los traders están largos (posicionamiento abarrotado), el precio está 3.5 veces por encima del costo de producción (históricamente estirado), y la volatilidad implícita está alta. Marzo demostró que el oro puede caer $800 en semanas. El RSI en 48 dice que no hay dirección clara a corto plazo.</p>
+    <p><strong>¿Qué hacer como trader?</strong> <span class="highlight">Esperar retrocesos para comprar</span>. La zona ideal de entrada es $4,400–$4,500, con stop loss debajo de $4,200 (el soporte estructural clave). Si el precio se dispara arriba de $5,200, es momento de reducir exposición. El sizing debe ser conservador — como dice Livermore: el dinero se hace sentándose, no operando. La tendencia alcista secular del oro está intacta, pero este trimestre no es para ser héroe con el lotaje.</p>
+    <p style="margin-bottom:0;"><strong>En una línea:</strong> <em>Oro alcista a largo plazo, pero el camino de aquí a $5,000 viene con turbulencia — paciencia y disciplina son tu edge.</em></p>
+  </div>
+
+</div>
+
+<!-- BOTÓN COPIAR -->
+<button class="copy-btn" onclick="copyReport()">📋 Copiar Reporte al Portapapeles</button>
+<script>
+function copyReport(){
+  const el=document.getElementById('page1').innerText+'\n\n--- PÁGINA 2 ---\n\n'+document.getElementById('page2').innerText;
+  navigator.clipboard.writeText(el).then(()=>{
+    const b=document.querySelector('.copy-btn');
+    b.textContent='✅ ¡Copiado!';
+    setTimeout(()=>b.textContent='📋 Copiar Reporte al Portapapeles',2000);
+  });
+}
+</script>
+</body>
+</html>
